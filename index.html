@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>OmniStudy AI | Academic Architect</title>
+    <meta name="description"
+        content="Transform raw educational materials into structured mastery tools with OmniStudy AI.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- MathJax for LaTeX support -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- PDF.js for client-side text extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+</head>
+
+<body class="dark-mode">
+    <!-- Auth Overlay -->
+    <div id="auth-overlay" class="auth-overlay">
+        <div class="glass auth-card fade-in">
+            <div class="auth-logo">
+                <div class="gemini-spark" style="width: 40px; height: 40px; margin: 0 auto 20px auto;"></div>
+            </div>
+            <h2>OmniStudy AI</h2>
+            <p>Your master academic architect</p>
+
+            <button id="google-signin-btn" class="oauth-btn">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="Google Logo"
+                    class="oauth-icon">
+                Continue with Google
+            </button>
+
+            <div class="divider">
+                <span>or</span>
+            </div>
+
+            <button id="guest-signin-btn" class="action-btn" style="width: 100%;">
+                Continue as Guest
+            </button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <!-- Settings Modal -->
+        <div id="settings-modal" class="auth-overlay hidden" style="z-index: 3000;">
+            <div class="glass auth-card" style="padding: 30px;">
+                <h3 style="margin-bottom: 20px;">Settings</h3>
+                <p style="text-align: left; font-size: 0.85rem; margin-bottom: 10px;">Enter your Gemini API Key to
+                    enable AI features.</p>
+                <input type="password" id="api-key-input" placeholder="AIzaSy..."
+                    style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white; margin-bottom: 20px;">
+                <div style="display: flex; gap: 10px;">
+                    <button id="save-settings-btn" class="action-btn"
+                        style="flex: 1; background: var(--primary);">Save</button>
+                    <button id="close-settings-btn" class="action-btn" style="flex: 1;">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Zone: Progress Dashboard -->
+        <header id="top-zone" class="zone">
+            <div class="header-content">
+                <div class="user-profile">
+                    <div>
+                        <span class="greeting">Hello, <span id="user-name">Scholar</span></span>
+                        <span class="grade-badge" id="grade-level" style="margin-left: 10px;">Grade 12</span>
+                    </div>
+                    <button id="open-settings-btn"
+                        style="background: transparent; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);">⚙️</button>
+                </div>
+                <div class="progress-container">
+                    <h3>Academic Progress</h3>
+                    <div id="subject-progress-list">
+                        <!-- Progress bars will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Middle Zone: Deep-Dive Studio -->
+        <main id="middle-zone" class="zone">
+            <div class="studio-header">
+                <h2>Deep-Dive Studio</h2>
+                <p>Upload your study materials (PDF, Word, Image)</p>
+            </div>
+            <div class="upload-container" id="drop-zone">
+                <div class="upload-icon">📄</div>
+                <p>Tap to upload or drag & drop</p>
+                <input type="file" id="file-input" hidden accept=".pdf,.doc,.docx,.jpg,.png">
+            </div>
+            <div id="content-actions" class="hidden">
+                <div class="action-grid">
+                    <button class="action-btn" data-action="quiz"><span>📝</span> Quiz</button>
+                    <button class="action-btn" data-action="mindmap"><span>🧠</span> Mind Map</button>
+                    <button class="action-btn" data-action="explain"><span>💡</span> Explain</button>
+                    <button class="action-btn" data-action="listen"><span>🎧</span> Listen</button>
+                    <button class="action-btn" data-action="solve"><span>✔️</span> Solve</button>
+                </div>
+            </div>
+            <div id="studio-output" class="output-area hidden">
+                <!-- Generated content will appear here -->
+            </div>
+        </main>
+
+        <!-- Bottom Zone: Quick-Note Factory -->
+        <footer id="bottom-zone" class="zone">
+            <div class="factory-header">
+                <h3>Quick-Note Factory</h3>
+                <span class="hint">Glanceable high-yield facts</span>
+            </div>
+            <div id="factory-content">
+                <p class="empty-state">Upload a file to generate quick-notes.</p>
+            </div>
+        </footer>
+
+        <!-- Floating Assistant -->
+        <div id="floating-assistant" class="assistant-icon draggable">
+            <div class="assistant-avatar">
+                <div class="gemini-spark"></div>
+            </div>
+            <div class="assistant-popover hidden">
+                <div class="popover-header">
+                    <span>Omni-Solver</span>
+                    <button id="close-assistant">×</button>
+                </div>
+                <div class="chat-history" id="chat-history">
+                    <div class="message system">How can I help you excel today?</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="assistant-input" placeholder="Ask anything...">
+                    <button id="send-btn">→</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
